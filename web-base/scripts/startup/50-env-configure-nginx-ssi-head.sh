@@ -54,7 +54,7 @@ EOF
 
   cat > "$UPSTREAM_CONFIG" <<EOF
 proxy_pass "$HEAD_URL";
-proxy_cache_key "$HEAD_URL|\$host";
+proxy_cache_key "$HEAD_URL|\$ssi_head_host";
 proxy_cache_valid 200 $CACHE_TTL;
 EOF
 
