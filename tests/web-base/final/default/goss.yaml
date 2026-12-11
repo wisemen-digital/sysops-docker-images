@@ -1,5 +1,13 @@
 ---
 http:
+  health probes addressed to the pod IP:
+    url: http://127.0.0.1:8080/healthz
+    status: 200
+    headers:
+      - 'Content-Type: text/plain'
+    body:
+      - '/^OK$/'
+
   # Check default headers
   index default headers: &index-html-response
     body:

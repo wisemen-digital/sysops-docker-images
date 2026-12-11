@@ -20,6 +20,12 @@ Serves content on port `80`.
 
 Check the [general readme](../README.md) for configuring common settings.
 
+### Health probes
+
+`GET /healthz` returns `200 text/plain` with the body `OK` from nginx. It also
+accepts probes addressed to the container IP and works independently of the
+application and its metadata upstream.
+
 ### Server-side head fragments
 
 Set `NGINX_SSI_HEAD_URL` to enable domain-specific head fragments in the HTML
@@ -42,10 +48,18 @@ Include the fragment inside `<head>` and preserve SSI comments in the HTML build
 <!--# include virtual="/_ssi/head" wait="yes" -->
 ```
 
+With SSI enabled, requests for branded HTML require a fully qualified DNS name
+in `Host`. Missing, malformed, single-label and IP-literal hosts receive a
+`400` before a metadata request. For local development, use a name such as
+`app.example.test`. nginx strips the port and trailing dot, lowercases the
+name, and uses it for both `X-Forwarded-Host` and the fragment cache key.
+
 The upstream must return `200 text/html` with escaped head elements and stable
-public asset URLs, based only on `X-Forwarded-Host` (set by nginx to the requested
-domain). Browser credentials, paths, and query parameters are not forwarded;
-a query configured in the upstream URL is retained.
+public asset URLs based on this hostname. nginx sends only the proxy's configured
+headers and preserves any query configured in the upstream URL. If a valid
+hostname has no branding, the upstream can return `200 text/html` with an
+empty body. nginx can cache that response per hostname and render the
+application's SSI `stub` for fallback metadata.
 
 Fragments are cached separately per endpoint/domain in each container. Expired
 entries are served while a traffic-triggered background refresh runs. Upstream

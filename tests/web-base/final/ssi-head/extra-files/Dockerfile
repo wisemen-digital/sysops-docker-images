@@ -5,5 +5,5 @@ FROM ${BASE_IMAGE}
 # hadolint ignore=DL3018
 RUN apk add --no-cache nodejs
 
-COPY server.mjs /tests/
+COPY server.mjs verify-hosts.mjs /tests/
 COPY s6-overlay/ /etc/s6-overlay/s6-rc.d/

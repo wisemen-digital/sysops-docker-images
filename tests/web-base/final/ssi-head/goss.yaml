@@ -1,4 +1,17 @@
 ---
+command:
+  metadata requests use only the validated domain:
+    exec: node /tests/verify-hosts.mjs
+    exit-status: 0
+  a cached empty fragment renders the fallback on different paths:
+    exec: |
+      set -eu
+      for path in / /future/share; do
+        wget -qO- --header 'Host: unregistered.example' "http://127.0.0.1:8080$path" |
+          grep -Fq '<title>Fallback website</title>'
+      done
+      test "$(grep -Fxc 'unregistered.example' /tmp/ssi-head-requests.log)" -eq 1
+    exit-status: 0
 http:
   SSI preserves security and cache headers: &ssi-response
     url: http://localhost:80/
